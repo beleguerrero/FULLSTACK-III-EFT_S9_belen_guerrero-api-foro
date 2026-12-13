@@ -66,9 +66,9 @@ jobs:
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
   
   deploy:
-  name: Deploy published image to EC2
-  needs: publish
-  uses: ./.github/workflows/deploy-api.yml
-  with:
-    image_tag: ${{ github.sha }}
-  secrets: inherit
+    name: Deploy published image to EC2
+    needs: publish
+    uses: ./.github/workflows/deploy-api.yml
+    with:
+      image_tag: ${{ github.sha }}
+    secrets: inherit

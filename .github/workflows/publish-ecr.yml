@@ -20,6 +20,7 @@ jobs:
 
   publish:
     name: Test, build, and publish
+    needs: sonarqube
     runs-on: ubuntu-latest
     env:
       ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}

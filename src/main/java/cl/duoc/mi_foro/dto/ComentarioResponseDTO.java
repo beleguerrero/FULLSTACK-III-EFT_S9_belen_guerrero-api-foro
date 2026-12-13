@@ -18,8 +18,6 @@ public class ComentarioResponseDTO {
     private LocalDateTime fecha;
     private LocalDateTime fechaActualizacion;
     private Long comentarioPadreId;
-    // private Long usuarioId;
     private String usuario;
-    // private Long f_id;
-    // private Integer activo;
+    private Integer activo;
 }

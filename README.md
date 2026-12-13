@@ -1,7 +1,7 @@
 # Microservicio - API FORO
 
-# Exp2_S5_belen_guerrero
-Actividad Sumativa 2: Desarrollando nuestro proyecto bajo lineamientos empresariales
+# Exp3_S8 y EFT_S9
+Actividad Sumativa 3: Presentando el desarrollo FullStack Final y Evaluación final Transversal
 
 
 ## Configuración
@@ -116,6 +116,27 @@ También es posible actualizar un solo campo:
 }
 ```
 
+## Ejecución local
+
+Ejecutar el proyecto desde el IDE o mediante Maven:
+
+```bash
+mvn spring-boot:run
+```
+
+## Ejecución con Docker
+
+Con Docker Desktop iniciado y el archivo `.env` configurado, ejecutar:
+
+```bash
+docker compose build --no-cache
+docker compose up -d
+```
+
+## Ejecución de pruebas unitarias
+```bash
+.\mvnw.cmd clean verify
+```
 
 
 

@@ -77,8 +77,12 @@ public class ComentarioService {
         if(comentarioRequest.getComentarioPadreId() != null) {
             Optional<ComentarioEntity> comentarioPadreOpt = comentarioRepository.findById(comentarioRequest.getComentarioPadreId());
             comentarioPadre = comentarioPadreOpt.orElse(null);
-            if(comentarioPadre == null) errores.add("Comentario padre no encontrado");
-            if(comentarioPadre.getActivo() != 1) errores.add("No se puede agregar respuesta");
+            
+            if (comentarioPadre == null) {
+                errores.add("Comentario padre no encontrado");
+            } else if (comentarioPadre.getActivo() != 1) {
+                errores.add("No se puede agregar respuesta");
+            }
         }
 
         ForoEntity foro = foroOpt.get();
@@ -193,7 +197,8 @@ public class ComentarioService {
             comentario.getFecha(),
             comentario.getFechaActualizacion(),
             comentario.getComentarioPadre() != null ? comentario.getComentarioPadre().getId() : null,
-            comentario.getUsuario().getUsuario()
+            comentario.getUsuario().getUsuario(),
+            comentario.getActivo()
             // comentario.getUsuarioId().toString()
         );
     }

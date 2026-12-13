@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import cl.duoc.mi_foro.Constants;
 import cl.duoc.mi_foro.dto.ForoRequestDTO;
@@ -18,6 +19,7 @@ import cl.duoc.mi_foro.entity.ForoEntity;
 import cl.duoc.mi_foro.entity.UsuarioEntity;
 import cl.duoc.mi_foro.jwt.JwtUtil;
 import cl.duoc.mi_foro.repository.CategoriaRepository;
+import cl.duoc.mi_foro.repository.ComentarioRepository;
 import cl.duoc.mi_foro.repository.EstadoForoRepository;
 import cl.duoc.mi_foro.repository.ForoRepository;
 import cl.duoc.mi_foro.repository.UsuarioRepository;
@@ -31,6 +33,7 @@ public class ForoService {
     private final CategoriaRepository categoriaRepository;
     private final EstadoForoRepository estadoForoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final ComentarioRepository comentarioRepository;
 
     private final JwtUtil jwtUtil;
 
@@ -39,12 +42,14 @@ public class ForoService {
         CategoriaRepository categoriaRepository,
         EstadoForoRepository estadoForoRepository,
         UsuarioRepository usuarioRepository,
+        ComentarioRepository comentarioRepository,
         JwtUtil jwtUtil
     ) {
         this.foroRepository = foroRepository;
         this.categoriaRepository = categoriaRepository;
         this.estadoForoRepository = estadoForoRepository;
         this.usuarioRepository = usuarioRepository;
+        this.comentarioRepository = comentarioRepository;
 
         this.jwtUtil = jwtUtil;
     }
@@ -130,7 +135,7 @@ public class ForoService {
 
         boolean esAdmin = "ROLE_ADMIN".equals(jwtUtil.extractRole(token));
         Long usuarioAutenticadoId = jwtUtil.extractUserId(token);
-        boolean esMismoUsuario = usuarioAutenticadoId.equals(usuarioAutenticadoId);
+        boolean esMismoUsuario = usuarioAutenticadoId.equals(foro.getUsuario().getId());
 
         if(!esAdmin && !esMismoUsuario) {
             return new ApiResponse<>(HttpStatus.FORBIDDEN, List.of("No tienes permiso para modificar este foro"));
@@ -192,11 +197,15 @@ public class ForoService {
 
 
     // delete
+    @Transactional
     public ApiResponse<?> deleteForo(Long id, boolean deactivate) {
         Optional<ForoEntity> foroOptional = foroRepository.findById(id);
         if(foroOptional.isEmpty()) {
             return new ApiResponse<>(HttpStatus.NOT_FOUND, List.of("Foro no encontrado"));
         }
+
+        comentarioRepository.desvincularComentarios(id);
+        comentarioRepository.eliminarPorForo(id);
 
         foroRepository.deleteById(id);
         return new ApiResponse<>(HttpStatus.OK, List.of("Foro eliminado"));
